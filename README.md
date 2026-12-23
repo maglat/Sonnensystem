@@ -6,7 +6,7 @@ Ein interaktives 3D-Sonnensystem mit echten Planetenpositionen, Live-Daten aus d
 
 ## ✨ Features
 
-- **Moderne 3D-Grafik:** Three.js r169 mit Bloom-Postprocessing, Milchstraßen-Panorama, Sternenfeld, Sonnen-Glow und Atmosphären-Shader.
+- **Moderne 3D-Grafik:** Three.js r169 mit Bloom-Postprocessing, Milchstraßen-Panorama, Sternenfeld, Sonnenstrahlen, flimmernder Korona-Aurora, Solarwind-Partikeln, Polarlichtern auf der Erde und Atmosphären-Shader.
 - **Echte Texturen:** Alle Planeten mit hochauflösenden Oberflächenkarten (Solar System Scope, CC BY 4.0), Erde mit Tag-/Nachtseite, Wolken und Atmosphäre, Saturn mit Ringsystem.
 - **Astronomisch korrekte Positionen:** Merkur bis Pluto werden für jedes Datum aus den JPL-Kepler-Elementen berechnet – standardmäßig steht das System dort, wo es heute wirklich steht.
 - **Zeitmaschine:** Von Echtzeit bis 1 Jahr pro Sekunde, Pause, Datumsauswahl und „Heute“-Button.

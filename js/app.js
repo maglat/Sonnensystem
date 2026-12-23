@@ -45,7 +45,7 @@ controls.target.set(0, 0, 0);
 // Post-processing
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.35, 0.4, 0.85);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.46, 0.5, 0.82);
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
@@ -109,6 +109,77 @@ function ringTexture() {
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
     ctx.fill();
+  });
+}
+
+function sunRaysTexture() {
+  return canvasTexture(512, 512, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.translate(w / 2, h / 2);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 90; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const len = 120 + Math.random() * 135;
+      const halfW = 0.006 + Math.random() * 0.022;
+      const alpha = 0.05 + Math.random() * 0.22;
+      const aurora = Math.random() < 0.14;
+      ctx.save();
+      ctx.rotate(angle);
+      const grad = ctx.createLinearGradient(0, 0, len, 0);
+      if (aurora) {
+        grad.addColorStop(0, `rgba(255,255,240,${alpha * 1.2})`);
+        grad.addColorStop(0.45, `rgba(110,255,190,${alpha})`);
+        grad.addColorStop(1, 'rgba(110,231,255,0)');
+      } else {
+        grad.addColorStop(0, `rgba(255,250,225,${alpha * 1.3})`);
+        grad.addColorStop(0.5, `rgba(255,196,110,${alpha})`);
+        grad.addColorStop(1, 'rgba(255,150,50,0)');
+      }
+      ctx.fillStyle = grad;
+      ctx.shadowColor = aurora ? 'rgba(110,255,200,.8)' : 'rgba(255,210,140,.8)';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.lineTo(len, -len * halfW);
+      ctx.lineTo(len, len * halfW);
+      ctx.lineTo(0, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+}
+
+function auroraTexture() {
+  return canvasTexture(256, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.translate(w / 2, h / 2);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 140; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r0 = 62 + Math.random() * 16;
+      const r1 = r0 + 22 + Math.random() * 30;
+      ctx.save();
+      ctx.rotate(a);
+      const grad = ctx.createLinearGradient(r0, 0, r1, 0);
+      const green = `rgba(90,255,150,${0.10 + Math.random() * 0.25})`;
+      const cyan = `rgba(110,231,255,${0.06 + Math.random() * 0.18})`;
+      grad.addColorStop(0, 'rgba(90,255,150,0)');
+      grad.addColorStop(0.35, green);
+      grad.addColorStop(0.7, cyan);
+      grad.addColorStop(1, 'rgba(160,120,255,0)');
+      ctx.fillStyle = grad;
+      ctx.shadowColor = 'rgba(90,255,170,.9)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(r0, -3);
+      ctx.lineTo(r1, -7);
+      ctx.lineTo(r1, 7);
+      ctx.lineTo(r0, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
   });
 }
 
@@ -201,30 +272,115 @@ const SUN_R = 10.5;
 const sunGroup = new THREE.Group();
 scene.add(sunGroup);
 
-const sunMat = new THREE.MeshBasicMaterial({ map: loadTex('textures/2k_sun.jpg'), color: 0xffd9a0 });
+const sunMat = new THREE.MeshBasicMaterial({ map: loadTex('textures/2k_sun.jpg'), color: 0xffe2b4 });
 const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(SUN_R, 96, 64), sunMat);
 sunMesh.userData.bodyId = 'sun';
 sunGroup.add(sunMesh);
 
 const glowMatBig = new THREE.SpriteMaterial({
   map: glowTexture('rgba(255,246,214,.95)', 'rgba(255,180,80,.42)', 'rgba(255,110,20,0)'),
-  blending: THREE.AdditiveBlending, transparent: true, opacity: 0.38, depthWrite: false, depthTest: true
+  blending: THREE.AdditiveBlending, transparent: true, opacity: 0.48, depthWrite: false, depthTest: true
 });
 const glowBig = new THREE.Sprite(glowMatBig);
-glowBig.scale.set(SUN_R * 2.8, SUN_R * 2.8, 1);
+glowBig.scale.set(SUN_R * 3.1, SUN_R * 3.1, 1);
 sunGroup.add(glowBig);
 
 const glowMatSmall = new THREE.SpriteMaterial({
   map: glowTexture('rgba(255,255,255,.95)', 'rgba(255,220,150,.5)', 'rgba(255,160,60,0)'),
-  blending: THREE.AdditiveBlending, transparent: true, opacity: 0.65, depthWrite: false, depthTest: true
+  blending: THREE.AdditiveBlending, transparent: true, opacity: 0.85, depthWrite: false, depthTest: true
 });
 const glowSmall = new THREE.Sprite(glowMatSmall);
-glowSmall.scale.set(SUN_R * 1.5, SUN_R * 1.5, 1);
+glowSmall.scale.set(SUN_R * 1.7, SUN_R * 1.7, 1);
 sunGroup.add(glowSmall);
 
-const sunLight = new THREE.PointLight(0xfff0d0, 2.6, 0, 0);
+// Sonnenstrahlen – zwei gegenläufig rotierende Strahlenkränze
+const raysTex = sunRaysTexture();
+const rayMatA = new THREE.SpriteMaterial({
+  map: raysTex, blending: THREE.AdditiveBlending, transparent: true,
+  opacity: 0.42, depthWrite: false, depthTest: true
+});
+const sunRayA = new THREE.Sprite(rayMatA);
+sunRayA.scale.set(SUN_R * 6.2, SUN_R * 6.2, 1);
+sunGroup.add(sunRayA);
+const rayMatB = new THREE.SpriteMaterial({
+  map: raysTex, blending: THREE.AdditiveBlending, transparent: true,
+  opacity: 0.24, depthWrite: false, depthTest: true, rotation: Math.PI / 3
+});
+const sunRayB = new THREE.Sprite(rayMatB);
+sunRayB.scale.set(SUN_R * 8.6, SUN_R * 8.6, 1);
+sunGroup.add(sunRayB);
+
+// Flimmernde Korona-Aurora um die Sonne
+const coronaMat = new THREE.ShaderMaterial({
+  uniforms: { time: { value: 0 } },
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide,
+  vertexShader: `
+    varying vec3 vNormal; varying vec2 vUv;
+    void main(){
+      vUv = uv;
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+    }`,
+  fragmentShader: `
+    uniform float time; varying vec3 vNormal; varying vec2 vUv;
+    void main(){
+      float fres = pow(max(0.72 - abs(dot(vNormal, vec3(0.0,0.0,1.0))), 0.0), 2.4);
+      float flow = sin(vUv.x * 70.0 + time * 1.8) * sin(vUv.y * 44.0 - time * 1.1);
+      flow = flow * 0.5 + 0.5;
+      vec3 col = mix(vec3(1.0,0.58,0.18), vec3(0.55,1.0,0.72), flow * 0.38);
+      float a = fres * (0.55 + 0.45 * flow);
+      gl_FragColor = vec4(col * a * 1.8, a);
+    }`
+});
+const coronaMesh = new THREE.Mesh(new THREE.SphereGeometry(SUN_R * 1.16, 64, 48), coronaMat);
+sunGroup.add(coronaMesh);
+
+// Solarwind – Partikel strömen radial von der Sonne ins All
+const SW_N = 1500;
+const swGeo = new THREE.BufferGeometry();
+const swPos = new Float32Array(SW_N * 3);
+const swDir = [];
+const swRad = new Float32Array(SW_N);
+const swSpd = new Float32Array(SW_N);
+for (let i = 0; i < SW_N; i++) {
+  const d = new THREE.Vector3().randomDirection();
+  swDir.push(d);
+  swRad[i] = SUN_R * (1.02 + Math.random() * 0.35);
+  swSpd[i] = SUN_R * (0.28 + Math.random() * 0.85);
+  swPos[i * 3] = d.x * swRad[i];
+  swPos[i * 3 + 1] = d.y * swRad[i];
+  swPos[i * 3 + 2] = d.z * swRad[i];
+}
+swGeo.setAttribute('position', new THREE.BufferAttribute(swPos, 3));
+const solarWind = new THREE.Points(swGeo, new THREE.PointsMaterial({
+  color: 0xffd9a0, size: 0.32, transparent: true, opacity: 0.65,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+}));
+scene.add(solarWind);
+
+const sunLight = new THREE.PointLight(0xfff0d0, 3.1, 0, 0);
 sunGroup.add(sunLight);
 scene.add(new THREE.AmbientLight(0x2a3a66, 0.45));
+
+function updateSunEffects(dt) {
+  coronaMat.uniforms.time.value += dt;
+  rayMatA.rotation += dt * 0.018;
+  rayMatB.rotation -= dt * 0.011;
+  const arr = swGeo.attributes.position.array;
+  for (let i = 0; i < SW_N; i++) {
+    swRad[i] += swSpd[i] * dt;
+    if (swRad[i] > SUN_R * 9.5) {
+      swRad[i] = SUN_R * (1.02 + Math.random() * 0.2);
+      swDir[i].randomDirection();
+    }
+    const d = swDir[i], r = swRad[i];
+    arr[i * 3] = d.x * r;
+    arr[i * 3 + 1] = d.y * r;
+    arr[i * 3 + 2] = d.z * r;
+  }
+  swGeo.attributes.position.needsUpdate = true;
+  for (const m of auroraMaterials) m.uniforms.time.value += dt;
+}
 
 // ------------------------------------------------------------
 //  Planets
@@ -234,6 +390,7 @@ const pickables = [];
 const orbitLines = {};
 const labels = [];
 pickables.push(sunMesh);
+const auroraMaterials = [];
 
 function makeEarthMaterial() {
   return new THREE.ShaderMaterial({
@@ -312,6 +469,31 @@ function makeAtmosphereMaterial(color, strength) {
   });
 }
 
+function makeAuroraMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: { time: { value: Math.random() * 10 } },
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide,
+    vertexShader: `
+      varying vec3 vLocal;
+      void main(){
+        vLocal = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+      }`,
+    fragmentShader: `
+      uniform float time; varying vec3 vLocal;
+      void main(){
+        float ay = abs(vLocal.y);
+        float band = smoothstep(0.60,0.76,ay) * (1.0 - smoothstep(0.88,0.99,ay));
+        float lon = atan(vLocal.z, vLocal.x);
+        float curtains = sin(lon * 22.0 + time * 1.4 + vLocal.y * 9.0) * 0.5 + 0.5;
+        float flick = 0.62 + 0.38 * sin(time * 2.1 + lon * 7.0);
+        vec3 col = mix(vec3(0.30,1.0,0.60), vec3(0.45,0.85,1.0), smoothstep(0.70,0.95,ay));
+        float a = band * (0.35 + 0.65 * curtains) * flick;
+        gl_FragColor = vec4(col * a * 1.7, a);
+      }`
+  });
+}
+
 function createBody(id, data) {
   const rDisp = dispSize(data.radiusE);
   const pivot = new THREE.Group();
@@ -348,6 +530,10 @@ function createBody(id, data) {
     tiltGroup.add(clouds);
     atmos = new THREE.Mesh(new THREE.SphereGeometry(rDisp * 1.07, 48, 32), makeAtmosphereMaterial('#3d8bff', 1.25));
     tiltGroup.add(atmos);
+    // Polarlichter – leuchtende Aurora-Ringe um Nord- und Südpol
+    const auroraMat = makeAuroraMaterial();
+    auroraMaterials.push(auroraMat);
+    tiltGroup.add(new THREE.Mesh(new THREE.SphereGeometry(rDisp * 1.03, 64, 48), auroraMat));
   } else if (['venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].includes(id)) {
     const col = id === 'mars' ? '#ff9a6a' : id === 'venus' ? '#ffd9a0' : id === 'uranus' ? '#8ff0ff' : id === 'neptune' ? '#5f7dff' : '#ffe0b0';
     atmos = new THREE.Mesh(new THREE.SphereGeometry(rDisp * 1.045, 48, 32), makeAtmosphereMaterial(col, id === 'venus' ? 0.9 : 0.55));
@@ -1547,6 +1733,7 @@ function animate(now) {
   }
   const jd = julianDate(simDate);
   updatePositions(jd);
+  updateSunEffects(dt);
   updateISS(dt);
   updateSanta(dt);
   updateUFO(dt);
