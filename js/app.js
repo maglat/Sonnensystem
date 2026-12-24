@@ -336,7 +336,7 @@ const coronaMesh = new THREE.Mesh(new THREE.SphereGeometry(SUN_R * 1.16, 64, 48)
 sunGroup.add(coronaMesh);
 
 // Solarwind – Partikel strömen radial von der Sonne ins All
-const SW_N = 1500;
+const SW_N = 380;
 const swGeo = new THREE.BufferGeometry();
 const swPos = new Float32Array(SW_N * 3);
 const swDir = [];
@@ -353,7 +353,7 @@ for (let i = 0; i < SW_N; i++) {
 }
 swGeo.setAttribute('position', new THREE.BufferAttribute(swPos, 3));
 const solarWind = new THREE.Points(swGeo, new THREE.PointsMaterial({
-  color: 0xffd9a0, size: 0.32, transparent: true, opacity: 0.65,
+  color: 0xffd9a0, size: 0.24, transparent: true, opacity: 0.34,
   blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
 }));
 scene.add(solarWind);
@@ -369,7 +369,7 @@ function updateSunEffects(dt) {
   const arr = swGeo.attributes.position.array;
   for (let i = 0; i < SW_N; i++) {
     swRad[i] += swSpd[i] * dt;
-    if (swRad[i] > SUN_R * 9.5) {
+    if (swRad[i] > SUN_R * 7.0) {
       swRad[i] = SUN_R * (1.02 + Math.random() * 0.2);
       swDir[i].randomDirection();
     }
