@@ -20,7 +20,7 @@ export const KEPLER = {
 };
 
 // Display radius mapping (compressed but proportional feel)
-export const dispRadius = (rAU) => 34 * Math.pow(rAU, 0.58);
+export const dispRadius = (rAU) => 46 * Math.pow(rAU, 0.58);
 export const dispSize = (rEarth) => 2.0 * Math.pow(rEarth, 0.42);
 
 export const BODIES = {

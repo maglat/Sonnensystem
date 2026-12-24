@@ -30,7 +30,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x02030a);
 
 const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 6000);
-camera.position.set(0, 95, 175);
+camera.position.set(0, 130, 250);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -471,25 +471,32 @@ function makeAtmosphereMaterial(color, strength) {
 
 function makeAuroraMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: { time: { value: Math.random() * 10 } },
+    uniforms: {
+      time: { value: Math.random() * 10 },
+      sunDir: { value: new THREE.Vector3(1, 0, 0) }
+    },
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide,
     vertexShader: `
-      varying vec3 vLocal;
+      varying vec3 vLocal; varying vec3 vNormalW;
       void main(){
         vLocal = normalize(position);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
       }`,
     fragmentShader: `
-      uniform float time; varying vec3 vLocal;
+      uniform float time; uniform vec3 sunDir; varying vec3 vLocal; varying vec3 vNormalW;
       void main(){
         float ay = abs(vLocal.y);
-        float band = smoothstep(0.60,0.76,ay) * (1.0 - smoothstep(0.88,0.99,ay));
+        float band = smoothstep(0.60,0.70,ay) * (1.0 - smoothstep(0.78,0.90,ay));
         float lon = atan(vLocal.z, vLocal.x);
-        float curtains = sin(lon * 22.0 + time * 1.4 + vLocal.y * 9.0) * 0.5 + 0.5;
-        float flick = 0.62 + 0.38 * sin(time * 2.1 + lon * 7.0);
-        vec3 col = mix(vec3(0.30,1.0,0.60), vec3(0.45,0.85,1.0), smoothstep(0.70,0.95,ay));
-        float a = band * (0.35 + 0.65 * curtains) * flick;
-        gl_FragColor = vec4(col * a * 1.7, a);
+        float curtains = sin(lon * 34.0 + time * 1.1 + vLocal.y * 16.0) * 0.5 + 0.5;
+        curtains = pow(curtains, 2.0);
+        float flick = 0.78 + 0.22 * sin(time * 1.7 + lon * 5.0);
+        float night = smoothstep(0.25,-0.25,dot(normalize(vNormalW), normalize(sunDir)));
+        float visibility = mix(0.30, 1.0, night);
+        vec3 col = mix(vec3(0.22,0.95,0.55), vec3(0.32,0.78,1.0), smoothstep(0.66,0.84,ay));
+        float a = band * (0.14 + 0.34 * curtains) * flick * visibility;
+        gl_FragColor = vec4(col * a * 1.2, a);
       }`
   });
 }
@@ -656,7 +663,7 @@ const beltGroup = new THREE.Group();
 scene.add(beltGroup);
 
 {
-  const N = 2600;
+  const N = 1800;
   const pos = new Float32Array(N * 3);
   const col = new Float32Array(N * 3);
   const rIn = dispRadius(2.1), rOut = dispRadius(3.35);
@@ -666,14 +673,14 @@ scene.add(beltGroup);
     pos[i * 3] = Math.cos(a) * r;
     pos[i * 3 + 1] = (Math.random() - 0.5) * 2.6;
     pos[i * 3 + 2] = Math.sin(a) * r;
-    const shade = 0.32 + Math.random() * 0.33;
-    col[i * 3] = shade; col[i * 3 + 1] = shade * 0.9; col[i * 3 + 2] = shade * 0.78;
+    const shade = 0.22 + Math.random() * 0.28;
+    col[i * 3] = shade; col[i * 3 + 1] = shade * 0.88; col[i * 3 + 2] = shade * 0.74;
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   beltGroup.add(new THREE.Points(geo, new THREE.PointsMaterial({
-    size: 0.42, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false
+    size: 0.3, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.38, depthWrite: false
   })));
 }
 
@@ -691,7 +698,7 @@ scene.add(beltGroup);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   beltGroup.add(new THREE.Points(geo, new THREE.PointsMaterial({
-    size: 0.75, sizeAttenuation: true, color: 0x93a9cc, transparent: true, opacity: 0.38, depthWrite: false
+    size: 0.6, sizeAttenuation: true, color: 0x93a9cc, transparent: true, opacity: 0.24, depthWrite: false
   })));
 }
 
@@ -1105,6 +1112,7 @@ function updatePositions(jd) {
       const sunDir = new THREE.Vector3().copy(b.pivot.position).negate().normalize();
       b.mesh.material.uniforms.sunDir.value.copy(sunDir);
       if (b.clouds) b.clouds.material.uniforms.sunDir.value.copy(sunDir);
+      for (const am of auroraMaterials) am.uniforms.sunDir.value.copy(sunDir);
     }
     // Monde
     for (const m of b.moons) {
@@ -1239,7 +1247,7 @@ function focusBody(id, opts = {}) {
 }
 
 function resetView() {
-  flyTo(new THREE.Vector3(0, 95, 175), new THREE.Vector3(0, 0, 0), 1.3);
+  flyTo(new THREE.Vector3(0, 130, 250), new THREE.Vector3(0, 0, 0), 1.3);
   selectedId = null;
   for (const key in orbitLines) orbitLines[key].material.opacity = 0.22;
   updateSidebarActive();
