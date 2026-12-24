@@ -1041,7 +1041,7 @@ function updateFlares(dt) {
 const GM_SUN = 0.0002959122082855911; // AU³/day²
 let simDate = new Date();
 let paused = false;
-let speedIdx = 2;          // 1 Tag/s
+let speedIdx = 0;          // Echtzeit
 let speed = SPEEDS[speedIdx].value;
 
 function julianDate(date) { return date.getTime() / 86400000 + 2440587.5; }
