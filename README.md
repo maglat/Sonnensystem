@@ -10,9 +10,10 @@ Ein interaktives 3D-Sonnensystem mit echten Planetenpositionen, Live-Daten aus d
 - **Echte Texturen:** Alle Planeten mit hochauflösenden Oberflächenkarten (Solar System Scope, CC BY 4.0), Erde mit Tag-/Nachtseite, Wolken und Atmosphäre, Saturn mit Ringsystem.
 - **Astronomisch korrekte Positionen:** Merkur bis Pluto werden für jedes Datum aus den JPL-Kepler-Elementen berechnet – standardmäßig steht das System dort, wo es heute wirklich steht.
 - **Zeitmaschine:** Von Echtzeit bis 1 Jahr pro Sekunde, Pause, Datumsauswahl und „Heute“-Button.
-- **Monde:** Mond, Phobos/Deimos, die vier Galileischen Monde, Titan/Enceladus/Rhea, Titania/Oberon, Triton und Charon.
+- **Monde:** Mond, Phobos/Deimos, die vier Galileischen Monde, Titan/Enceladus/Rhea, Titania/Oberon, Triton und Charon – alle anklickbar mit eigener Infokarte.
 - **Asteroidengürtel & Kuipergürtel:** Tausende Partikel, plus Ceres als Zwergplanet mit eigener Infokarte.
-- **Reiche Infokarten:** Steckbrief, Atmosphäre, Monde, Missionen und „Wusstest du?“-Fakten zu Sonne, allen Planeten, Pluto und Ceres.
+- **Reiche Infokarten:** Steckbrief, Atmosphäre, Monde, Missionen und „Wusstest du?“-Fakten zu Sonne, allen Planeten, Pluto, Ceres und jedem Mond.
+- **Schlanke Oberfläche:** Nur Logo, Datum, Live-Chip und Menü oben; Himmelskörperliste, Zeitmaschine, Live-Daten und Werkzeuge öffnen als kompakte Popovers.
 - **Geführte Tour:** 🚀-Button für eine Reise von der Sonne bis Pluto.
 - **Live-Daten:**
   - 🛰 **ISS:** aktuelle Position, Höhe und Geschwindigkeit (`wheretheiss.at`, alle 5 Sekunden).

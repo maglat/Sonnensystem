@@ -8,7 +8,7 @@ import { EffectComposer } from '../vendor/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/postprocessing/OutputPass.js';
-import { BODIES, KEPLER, MOON_VISUALS, CERES, TOUR, SPEEDS, AU_KM, dispRadius, dispSize } from './data.js';
+import { BODIES, KEPLER, MOON_VISUALS, MOON_INFO, CERES, TOUR, SPEEDS, AU_KM, dispRadius, dispSize } from './data.js';
 
 const DEG = Math.PI / 180;
 const $ = (s) => document.querySelector(s);
@@ -597,7 +597,8 @@ function createBody(id, data) {
         roughness: 0.95
       });
       const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(m.r, 24, 16), moonMat);
-      moonMesh.userData.bodyId = id;
+      const moonId = 'moon:' + m.name;
+      moonMesh.userData.bodyId = moonId;
       moonMesh.userData.moonName = m.name;
       moonPivot.add(moonMesh);
       pickables.push(moonMesh);
@@ -614,7 +615,11 @@ function createBody(id, data) {
       );
       moonPivot.add(moonOrbit);
 
-      b.moons.push({ cfg: m, mesh: moonMesh, orbit: moonOrbit, dist, phase: Math.random() * Math.PI * 2 });
+      b.moons.push({ cfg: m, mesh: moonMesh, orbit: moonOrbit, dist, phase: Math.random() * Math.PI * 2, id: moonId });
+      bodies[moonId] = {
+        id: moonId, data: { name: m.name, color: m.color }, mesh: moonMesh, pivot: moonMesh,
+        radius: m.r, focusDist: Math.max(m.r * 6.5, 2.2), moons: [], isMoon: true, parent: id
+      };
     }
   }
 }
@@ -738,6 +743,10 @@ for (const id of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'ura
 addLabel('ceres', 'Ceres', '#9a938c');
 addLabel('iss', 'ISS · live', '#7dffb0', 'iss');
 addLabel('santa', '🎅 Weihnachtsmann', '#ff9a80', 'santa');
+for (const pid of Object.keys(MOON_VISUALS)) {
+  for (const m of MOON_VISUALS[pid]) addLabel('moon:' + m.name, m.name, m.color, 'moon-lbl');
+}
+labelLayer.style.display = 'none';
 
 // ------------------------------------------------------------
 //  ISS live model
@@ -1207,6 +1216,7 @@ function getBodyPos(id) {
   if (id === 'iss') return issGroup.getWorldPosition(new THREE.Vector3());
   if (id === 'santa') return santaGroup.getWorldPosition(new THREE.Vector3());
   if (id === 'ceres') return ceresMesh.getWorldPosition(new THREE.Vector3());
+  if (id.startsWith('moon:')) return bodies[id].mesh.getWorldPosition(new THREE.Vector3());
   return bodies[id].pivot.position.clone();
 }
 
@@ -1218,7 +1228,7 @@ function focusBody(id, opts = {}) {
   const dir = new THREE.Vector3(0.55, 0.3, 1).normalize().multiplyScalar(dist);
   flyTo(pos.clone().add(dir), pos.clone(), opts.dur || 1.5);
   if (id !== 'iss' && id !== 'santa') {
-    pendingFollow = b.isCeres ? { pivot: ceresMesh } : { pivot: b.pivot };
+    pendingFollow = { id };
   }
   selectedId = id;
   for (const key in orbitLines) {
@@ -1275,6 +1285,7 @@ function openInfo(id) {
   currentInfoId = id;
   if (id === 'iss') return showIssInfo();
   if (id === 'santa') return showSantaInfo();
+  if (id.startsWith('moon:')) return showMoonInfo(id);
   const data = id === 'ceres' ? CERES : BODIES[id];
   if (!data) return;
 
@@ -1283,7 +1294,7 @@ function openInfo(id) {
   const statsHtml = data.stats.map(([k, v]) => `<div class="stat-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   const liveHtml = live.map(([k, v]) => `<div class="live-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   const atmoHtml = (data.atmosphere || []).map(([k, v]) => `<span class="chip"><b>${k}</b> ${v}</span>`).join('');
-  const moonHtml = (data.moons || []).map(m => `<span class="chip moon-chip">🌙 <b>${m.name}</b>${m.note ? ' · ' + m.note : ''}</span>`).join('');
+  const moonHtml = (data.moons || []).map(m => `<span class="chip moon-chip${bodies['moon:' + m.name] ? ' link' : ''}" data-moon="${m.name}">🌙 <b>${m.name}</b>${m.note ? ' · ' + m.note : ''}</span>`).join('');
   const factsHtml = (data.facts || []).map(f => `<li>${f}</li>`).join('');
   const missionsHtml = (data.missions || []).map(m => `<span class="chip">${m}</span>`).join('');
 
@@ -1307,6 +1318,41 @@ function openInfo(id) {
     </div>`;
   infoPanel.classList.add('open');
   $('#infoClose').addEventListener('click', () => { closeInfo(); });
+  infoPanel.querySelectorAll('[data-moon]').forEach(el => {
+    el.addEventListener('click', () => {
+      const mid = 'moon:' + el.dataset.moon;
+      if (bodies[mid]) focusBody(mid);
+    });
+  });
+}
+
+function showMoonInfo(id) {
+  const b = bodies[id];
+  const md = MOON_INFO[b.data.name];
+  if (!md) return;
+  const parent = BODIES[b.parent];
+  const statsHtml = md.stats.map(([k, v]) => `<div class="stat-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const factsHtml = md.facts.map(f => `<li>${f}</li>`).join('');
+  infoPanel.innerHTML = `
+    <div class="info-hero" style="--accent-glow:${hexToRgba(b.data.color || '#cfcfcf', .2)}">
+      <button class="info-close" id="infoClose">✕</button>
+      <div class="info-kicker">${md.type}</div>
+      <h2>${md.name}</h2>
+      <div class="info-sub">${md.subtitle}</div>
+    </div>
+    <div class="info-body">
+      <p class="info-desc">${md.desc}</p>
+      <div class="info-sec-title">Steckbrief</div>
+      <div class="stats-grid">${statsHtml}</div>
+      <div class="info-sec-title">Wusstest du?</div>
+      <ul class="facts">${factsHtml}</ul>
+      <div class="info-sec-title">Mutterplanet</div>
+      <div class="chips"><span class="chip link" id="moonParent">🪐 <b>${parent.name}</b></span></div>
+      <div class="info-foot">Mond von ${parent.name} · Positionen: JPL-Kepler-Elemente für den ${formatDate(simDate)}</div>
+    </div>`;
+  infoPanel.classList.add('open');
+  $('#infoClose').addEventListener('click', () => closeInfo());
+  $('#moonParent').addEventListener('click', () => focusBody(b.parent));
 }
 
 function hexToRgba(hex, a) {
@@ -1408,9 +1454,20 @@ for (const id of navIds) {
   btn.dataset.id = id;
   const shortType = { 'Gesteinsplanet': 'Gestein', 'Gasriese': 'Gasriese', 'Eisriese': 'Eisriese', 'Zwergplanet': 'Zwerg', 'Stern': 'Stern' }[data.type] || data.type;
   btn.innerHTML = `<span class="nav-dot" style="background:${data.color};color:${data.color}"></span>${data.name}<small>${shortType}</small>`;
-  btn.addEventListener('click', () => focusBody(id));
+  btn.addEventListener('click', () => {
+    focusBody(id);
+    if (window.innerWidth <= 860) {
+      sidebar.classList.remove('open');
+      navToggle.classList.remove('active');
+    }
+  });
   sidebar.appendChild(btn);
 }
+const navToggle = $('#navToggle');
+navToggle.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  navToggle.classList.toggle('active');
+});
 function updateSidebarActive() {
   sidebar.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.id === selectedId));
 }
@@ -1440,6 +1497,25 @@ $('#playBtn').addEventListener('click', () => {
   paused = !paused;
   $('#playBtn').textContent = paused ? '▶' : '⏸';
   updateDateUI(true);
+});
+
+// Popover-Steuerung
+const popIds = ['menuPop', 'timePop', 'livePop'];
+function togglePop(id) {
+  const el = document.getElementById(id);
+  const willOpen = el.hidden;
+  popIds.forEach(p => document.getElementById(p).hidden = true);
+  el.hidden = !willOpen;
+}
+$('#menuBtn').addEventListener('click', () => togglePop('menuPop'));
+$('#liveBtn').addEventListener('click', () => togglePop('livePop'));
+$('#dateChip').addEventListener('click', (e) => {
+  if (e.target.closest('#playBtn')) return;
+  togglePop('timePop');
+});
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.popover') || e.target.closest('#menuBtn') || e.target.closest('#liveBtn') || e.target.closest('#dateChip')) return;
+  popIds.forEach(p => document.getElementById(p).hidden = true);
 });
 
 const speedRow = $('#speedRow');
@@ -1480,21 +1556,23 @@ document.querySelectorAll('[data-tool]').forEach(btn => {
       labelLayer.style.display = btn.classList.contains('active') ? '' : 'none';
     } else if (tool === 'moons') {
       btn.classList.toggle('active');
-      const on = btn.classList.contains('active');
-      showMoons = on;
+      showMoons = btn.classList.contains('active');
     } else if (tool === 'belt') {
       btn.classList.toggle('active');
       beltGroup.visible = btn.classList.contains('active');
-    } else if (tool === 'tour') {
-      startTour();
     } else if (tool === 'santa') {
       santaUserTouched = true;
       santaOn = !santaOn;
       btn.classList.toggle('active', santaOn);
       toast(santaOn ? '🎅 Der Weihnachtsmann hebt ab!' : '🎅 Der Weihnachtsmann macht Pause.');
-    } else if (tool === 'info') {
-      $('#modal').hidden = false;
     }
+  });
+});
+document.querySelectorAll('[data-action]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $('#menuPop').hidden = true;
+    if (btn.dataset.action === 'tour') startTour();
+    else if (btn.dataset.action === 'info') $('#modal').hidden = false;
   });
 });
 $('#modalClose').addEventListener('click', () => $('#modal').hidden = true);
@@ -1578,11 +1656,27 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     focusBody(id);
   }
 });
+function displayName(id) {
+  if (id.startsWith('moon:')) return bodies[id]?.data?.name || id.slice(5);
+  if (id === 'iss') return 'ISS';
+  if (id === 'santa') return 'Weihnachtsmann';
+  return bodies[id]?.data?.name || id;
+}
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
   const id = pickAt(e.clientX, e.clientY);
   renderer.domElement.style.cursor = id ? 'pointer' : 'grab';
+  const tip = $('#hoverTip');
+  if (id) {
+    tip.textContent = displayName(id);
+    tip.style.display = 'block';
+    tip.style.left = (e.clientX + 14) + 'px';
+    tip.style.top = (e.clientY - 24) + 'px';
+  } else {
+    tip.style.display = 'none';
+  }
 });
+renderer.domElement.addEventListener('pointerleave', () => { $('#hoverTip').style.display = 'none'; });
 
 // ------------------------------------------------------------
 //  Easter eggs: Konami code
@@ -1610,7 +1704,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); return; }
   if (e.key === 'r' || e.key === 'R') { resetView(); return; }
   if (e.key === 't' || e.key === 'T') { startTour(); return; }
-  if (e.key === 'Escape') { closeInfo(); $('#modal').hidden = true; $('#tourbar').hidden = true; tourIdx = -1; return; }
+  if (e.key === 'Escape') { closeInfo(); $('#modal').hidden = true; $('#tourbar').hidden = true; tourIdx = -1; popIds.forEach(p => document.getElementById(p).hidden = true); return; }
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (key === konamiSeq[konamiPos]) {
     konamiPos++;
@@ -1636,11 +1730,13 @@ async function pollKp() {
     if (kp >= 4 && kp < 5) label = 'aktiv';
     if (kp >= 5 && kp < 6) label = 'Sturm';
     if (kp >= 6) label = 'starker Sturm';
-    kpState.text = `Kp ${kp.toFixed(1)} · ${label}`;
-    $('#liveKp').innerHTML = `<span>☀️ Sonnenaktivität</span><b>${kp.toFixed(1)} · ${label}</b>`;
+    kpState.text = `Kp ${kp.toFixed(1).replace('.', ',')} · ${label}`;
+    $('#liveKp').innerHTML = `<span>☀️ Sonnenaktivität</span><b>${kp.toFixed(1).replace('.', ',')} · ${label}</b>`;
+    $('#liveKpMini').textContent = `Kp ${kp.toFixed(1).replace('.', ',')}`;
     if (currentInfoId === 'sun') openInfo('sun');
   } catch (e) {
     $('#liveKp').innerHTML = `<span>☀️ Sonnenaktivität</span><b>offline</b>`;
+    $('#liveKpMini').textContent = 'Kp –';
   }
 }
 pollKp();
@@ -1674,6 +1770,12 @@ function updateLabels() {
     } else if (entry.id === 'ceres') {
       pos = ceresMesh.getWorldPosition(tmpVec).add(tmpVec2.set(0, 0.6, 0));
       if (camera.position.distanceTo(pos) > 110) { el.style.display = 'none'; continue; }
+    } else if (entry.id.startsWith('moon:')) {
+      if (!showMoons) { el.style.display = 'none'; continue; }
+      const mb = bodies[entry.id];
+      const parent = bodies[mb.parent];
+      if (camera.position.distanceTo(parent.pivot.position) > 40) { el.style.display = 'none'; continue; }
+      pos = getBodyPos(entry.id).add(tmpVec2.set(0, mb.radius * 1.6 + 0.15, 0));
     } else {
       const b = bodies[entry.id];
       pos = tmpVec.copy(b.pivot.position).add(tmpVec2.set(0, b.radius * 1.25 + 0.4, 0));
@@ -1760,15 +1862,16 @@ function animate(now) {
       camAnim = null;
       if (pendingFollow) {
         follow = pendingFollow;
-        followPrev.copy(follow.pivot.position);
+        followPrev.copy(getBodyPos(follow.id));
         pendingFollow = null;
       }
     }
   } else if (follow) {
-    const delta = tmpVec.copy(follow.pivot.position).sub(followPrev);
+    const wp = getBodyPos(follow.id);
+    const delta = tmpVec.copy(wp).sub(followPrev);
     camera.position.add(delta);
-    controls.target.copy(follow.pivot.position);
-    followPrev.copy(follow.pivot.position);
+    controls.target.copy(wp);
+    followPrev.copy(wp);
   }
 
   controls.update();

@@ -24,6 +24,7 @@
 
 <div id="stage"></div>
 <div id="labels"></div>
+<div id="hoverTip"></div>
 
 <header id="topbar">
   <div class="brand">
@@ -34,34 +35,40 @@
     </div>
   </div>
 
-  <div class="date-chip glass">
-    <button id="playBtn" class="icon-btn" title="Pause / Weiter">⏸</button>
-    <div class="date-text">
-      <span id="simDate">—</span>
-      <small id="simMode">Simulation</small>
+  <div class="hdr-right">
+    <button id="liveBtn" class="chip-btn glass" title="Live-Daten aus dem All">
+      <span class="pulse"></span><span id="liveKpMini">Kp …</span>
+    </button>
+    <div class="date-chip glass" id="dateChip" title="Zeitmaschine öffnen">
+      <button id="playBtn" class="icon-btn" title="Pause / Weiter">⏸</button>
+      <div class="date-text">
+        <span id="simDate">—</span>
+        <small id="simMode">Simulation</small>
+      </div>
     </div>
-  </div>
-
-  <div class="tools">
-    <button class="tool-btn active" data-tool="orbits" title="Umlaufbahnen ein/aus">◯</button>
-    <button class="tool-btn active" data-tool="labels" title="Beschriftungen ein/aus">🏷</button>
-    <button class="tool-btn active" data-tool="moons" title="Monde ein/aus">🌙</button>
-    <button class="tool-btn active" data-tool="belt" title="Asteroidengürtel ein/aus">✦</button>
-    <button class="tool-btn" data-tool="tour" title="Geführte Tour starten">🚀</button>
-    <button class="tool-btn santa-btn" data-tool="santa" title="Weihnachtsmann ein/aus" hidden>🎅</button>
-    <button class="tool-btn" data-tool="info" title="Über dieses Projekt">ⓘ</button>
+    <button id="menuBtn" class="chip-btn glass" title="Ansicht & Werkzeuge">☰</button>
   </div>
 </header>
 
+<button id="navToggle" class="glass" title="Himmelskörper anzeigen">🪐</button>
 <aside id="sidebar" class="glass"></aside>
 
-<div id="livecard" class="glass">
-  <div class="live-title"><span class="pulse"></span> LIVE AUS DEM ALL</div>
-  <div id="liveKp" class="live-row"><span>☀️ Sonnenaktivität</span><b>…</b></div>
-  <div id="liveIss" class="live-row"><span>🛰 ISS</span><b>…</b></div>
+<div id="menuPop" class="popover glass" hidden>
+  <div class="pop-title">Ansicht</div>
+  <div class="toggle-grid">
+    <button class="toggle active" data-tool="orbits">◯ Bahnen</button>
+    <button class="toggle" data-tool="labels">🏷 Labels</button>
+    <button class="toggle active" data-tool="moons">🌙 Monde</button>
+    <button class="toggle active" data-tool="belt">✦ Gürtel</button>
+    <button class="toggle santa-btn" data-tool="santa" hidden>🎅 Santa</button>
+  </div>
+  <div class="pop-title">Entdecken</div>
+  <button class="menu-action" data-action="tour">🚀 Geführte Tour</button>
+  <button class="menu-action" data-action="info">ⓘ Über das Projekt</button>
 </div>
 
-<div id="timebar" class="glass">
+<div id="timePop" class="popover glass" hidden>
+  <div class="pop-title">Zeitmaschine</div>
   <div class="speed-row" id="speedRow"></div>
   <div class="date-row">
     <input type="date" id="datePicker" aria-label="Datum wählen">
@@ -69,7 +76,12 @@
   </div>
 </div>
 
-<div id="hint">Ziehen = drehen · Scrollen = zoomen · Klick auf Himmelskörper = Details</div>
+<div id="livePop" class="popover glass" hidden>
+  <div class="live-title"><span class="pulse"></span> LIVE AUS DEM ALL</div>
+  <div id="liveKp" class="live-row"><span>☀️ Sonnenaktivität</span><b>…</b></div>
+  <div id="liveIss" class="live-row"><span>🛰 ISS</span><b>…</b></div>
+  <div class="live-note">Positionen: JPL-Kepler · ISS: wheretheiss.at · Kp: NOAA</div>
+</div>
 
 <aside id="infopanel" class="glass" aria-live="polite"></aside>
 
@@ -102,8 +114,9 @@
     <h3>Steuerung</h3>
     <ul>
       <li>Maus/Touch: ziehen zum Drehen, Scrollen/Pinch zum Zoomen.</li>
-      <li>Klick auf einen Planeten oder sein Label öffnet die Detailkarte und fliegt hin.</li>
-      <li>Zeitleiste unten: Geschwindigkeit von Echtzeit bis 1 Jahr pro Sekunde, Datum frei wählbar.</li>
+      <li>Klick auf einen Planeten, Mond oder sein Label öffnet die Detailkarte und fliegt hin.</li>
+      <li>🪐 links öffnet die Himmelskörperliste · ☰ rechts öffnet Ansicht & Werkzeuge.</li>
+      <li>Datum antippen öffnet die Zeitmaschine (Echtzeit bis 1 Jahr/s, freies Datum).</li>
       <li>Taste <code>Leertaste</code>: Pause · <code>R</code>: Übersicht · <code>T</code>: Tour.</li>
     </ul>
     <h3>Easter Eggs</h3>

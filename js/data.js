@@ -282,6 +282,95 @@ export const CERES = {
   missions: ['Dawn']
 };
 
+
+// Monde mit eigenen Infokarten
+export const MOON_INFO = {
+  Mond: {
+    name: 'Mond', subtitle: 'Unser treuer Begleiter', type: 'Mond der Erde',
+    desc: 'Der Mond ist der einzige natürliche Satellit der Erde und der fünftgrößte Mond im Sonnensystem. Er entstand vor etwa 4,5 Milliarden Jahren durch eine gewaltige Kollision und stabilisiert bis heute die Erdachse.',
+    stats: [['Durchmesser','3.474 km'],['Abstand zur Erde','384.400 km'],['Umlaufzeit','27,3 Tage'],['Gravitation','1,62 m/s²'],['Temperatur','−130 bis +120 °C'],['Masse','7,35 × 10²² kg']],
+    facts: ['Der Mond entfernt sich jedes Jahr 3,8 cm von der Erde.','Seine gebundene Rotation zeigt uns immer dieselbe Seite.','Apollo 11 landete am 20. Juli 1969 als erste bemannte Mission.','Seine Entstehung geht auf die Kollision mit einem marsgroßen Körper zurück.']
+  },
+  Phobos: {
+    name: 'Phobos', subtitle: 'Der abstürzende Mond', type: 'Mond des Mars',
+    desc: 'Phobos ist der größere der beiden Marsmonde und umkreist den Roten Planeten in nur 7 Stunden und 39 Minuten – schneller als der Mars sich dreht.',
+    stats: [['Größe','27 × 22 × 18 km'],['Abstand zum Mars','9.376 km'],['Umlaufzeit','7 Std. 39 Min.'],['Gravitation','0,006 m/s²'],['Entdeckt','1877 von Hall'],['Schicksal','Absturz in ~50 Mio. Jahren']],
+    facts: ['Auf Phobos würde ein Sprung mit 11 km/h die Fluchtgeschwindigkeit erreichen.','Der Stickney-Krater misst fast die Hälfte seines Durchmessers.','Seine Bahn wird immer kleiner – eines Tages zerbricht er oder stürzt auf den Mars.']
+  },
+  Deimos: {
+    name: 'Deimos', subtitle: 'Der kleine Bruder', type: 'Mond des Mars',
+    desc: 'Deimos ist der kleinere und äußere Marsmond. Seine Oberfläche ist mit Staub bedeckt und wirkt glatter als die von Phobos.',
+    stats: [['Größe','15 × 12 × 11 km'],['Abstand zum Mars','23.460 km'],['Umlaufzeit','30 Std. 18 Min.'],['Gravitation','0,003 m/s²'],['Entdeckt','1877 von Hall'],['Masse','1,5 × 10¹⁵ kg']],
+    facts: ['Von der Marsoberfläche aus wirkt Deimos wie ein heller Stern.','Sein Name bedeutet „Schrecken“ – der Bruder von Phobos („Furcht“).','Er könnte ein eingefangener Asteroid sein.']
+  },
+  Io: {
+    name: 'Io', subtitle: 'Die vulkanische Welt', type: 'Mond des Jupiter',
+    desc: 'Io ist der vulkanisch aktivste Körper im Sonnensystem: Über 400 aktive Vulkane schleudern Schwefel bis 500 km hoch. Die Gezeitenkräfte Jupiters heizen ihren Kern auf.',
+    stats: [['Durchmesser','3.643 km'],['Abstand zum Jupiter','421.700 km'],['Umlaufzeit','1,77 Tage'],['Gravitation','1,80 m/s²'],['Vulkane','über 400'],['Entdeckt','1610 von Galilei']],
+    facts: ['Io ist gelb-orange gefärbt durch Schwefelverbindungen.','Kein anderer Himmelskörper hat so viele aktive Vulkane.','Die Voyager-Sonden entdeckten 1979 erstmals Vulkanausbrüche auf Io.']
+  },
+  Europa: {
+    name: 'Europa', subtitle: 'Der Eismond mit Ozean', type: 'Mond des Jupiter',
+    desc: 'Unter Europas glatter Eisdecke verbirgt sich ein salziger Ozean mit mehr Wasser als alle Ozeane der Erde zusammen. Sie gilt als heißester Kandidat für außerirdisches Leben.',
+    stats: [['Durchmesser','3.122 km'],['Abstand zum Jupiter','671.000 km'],['Umlaufzeit','3,55 Tage'],['Gravitation','1,31 m/s²'],['Eisdicke','15–25 km'],['Entdeckt','1610 von Galilei']],
+    facts: ['Europas Ozean könnte doppelt so viel Wasser enthalten wie die Erde.','Die Oberfläche ist jünger als 100 Millionen Jahre – ständig neu geformt.','Die NASA-Sonde Europa Clipper ist seit 2024 auf dem Weg zu ihr.']
+  },
+  Ganymede: {
+    name: 'Ganymede', subtitle: 'Der größte Mond', type: 'Mond des Jupiter',
+    desc: 'Ganymede ist der größte Mond im Sonnensystem – sogar größer als der Planet Merkur. Er ist der einzige Mond mit einem eigenen Magnetfeld.',
+    stats: [['Durchmesser','5.268 km'],['Abstand zum Jupiter','1,07 Mio. km'],['Umlaufzeit','7,15 Tage'],['Gravitation','1,43 m/s²'],['Magnetfeld','eigenes'],['Entdeckt','1610 von Galilei']],
+    facts: ['Ganymede übertrifft Merkur an Größe, aber nicht an Masse.','Unter seiner Eiskruste könnte ebenfalls ein Ozean liegen.','Die ESA-Sonde JUICE erreicht ihn voraussichtlich 2031.']
+  },
+  Callisto: {
+    name: 'Callisto', subtitle: 'Die älteste Kraterfläche', type: 'Mond des Jupiter',
+    desc: 'Callisto hat die älteste und am stärksten von Kratern übersäte Oberfläche im Sonnensystem. Seine Bahn liegt weit außerhalb der gefährlichen Strahlungszone Jupiters.',
+    stats: [['Durchmesser','4.821 km'],['Abstand zum Jupiter','1,88 Mio. km'],['Umlaufzeit','16,69 Tage'],['Gravitation','1,24 m/s²'],['Alter','~4 Mrd. Jahre'],['Entdeckt','1610 von Galilei']],
+    facts: ['Callisto gilt als möglicher Standort für eine künftige bemannte Jupiter-Basis.','Seine Oberfläche hat sich seit Milliarden Jahren kaum verändert.','Er ist der äußerste der vier Galileischen Monde.']
+  },
+  Titan: {
+    name: 'Titan', subtitle: 'Der Mond mit Atmosphäre', type: 'Mond des Saturn',
+    desc: 'Titan ist der einzige Mond mit einer dichten Atmosphäre und der einzige bekannte Himmelskörper außer der Erde mit Seen und Flüssen – allerdings aus flüssigem Methan.',
+    stats: [['Durchmesser','5.150 km'],['Abstand zum Saturn','1,22 Mio. km'],['Umlaufzeit','15,95 Tage'],['Gravitation','1,35 m/s²'],['Atmosphäre','N₂, CH₄ · 1,45 bar'],['Entdeckt','1655 von Huygens']],
+    facts: ['Die Huygens-Sonde landete 2005 erstmals auf Titan.','Bei −179 °C sind Methan und Ethan flüssig wie Wasser auf der Erde.','Titan ist größer als Merkur und hat eine dichte orange Wolkenhülle.']
+  },
+  Enceladus: {
+    name: 'Enceladus', subtitle: 'Der Geysirmond', type: 'Mond des Saturn',
+    desc: 'Aus dem Südpol von Enceladus schießen Geysire aus Wasserdampf und Eis bis zu 500 km ins All. Unter der Eiskruste liegt ein globaler Ozean.',
+    stats: [['Durchmesser','504 km'],['Abstand zum Saturn','238.000 km'],['Umlaufzeit','1,37 Tage'],['Gravitation','0,11 m/s²'],['Albedo','99 %'],['Entdeckt','1789 von Herschel']],
+    facts: ['Enceladus reflektiert fast das gesamte Sonnenlicht – er ist der hellste Mond.','Die Geysire speisen den E-Ring des Saturn mit Eispartikeln.','Die Cassini-Sonde flog 2008 direkt durch die Dampfwolke.']
+  },
+  Rhea: {
+    name: 'Rhea', subtitle: 'Der eisige Begleiter', type: 'Mond des Saturn',
+    desc: 'Rhea ist der zweitgrößte Saturnmond und besteht fast vollständig aus Wassereis mit einem steinigen Kern.',
+    stats: [['Durchmesser','1.527 km'],['Abstand zum Saturn','527.000 km'],['Umlaufzeit','4,52 Tage'],['Gravitation','0,26 m/s²'],['Dichte','1,24 g/cm³'],['Entdeckt','1672 von Cassini']],
+    facts: ['Rhea ist stark kraterreich und erinnert an eine gefrorene Version des Mondes.','Sie besitzt eine sehr dünne Sauerstoff-Exosphäre.','Manche Forscher halten sie für einen möglichen Trümmerring-Mond.']
+  },
+  Titania: {
+    name: 'Titania', subtitle: 'Der größte Uranusmond', type: 'Mond des Uranus',
+    desc: 'Titania ist der größte Mond des Uranus und wurde 1787 von William Herschel entdeckt. Seine Oberfläche ist von tiefen Schluchten und Kratern geprägt.',
+    stats: [['Durchmesser','1.578 km'],['Abstand zum Uranus','436.000 km'],['Umlaufzeit','8,71 Tage'],['Gravitation','0,38 m/s²'],['Entdeckt','1787 von Herschel'],['Temperatur','−203 °C']],
+    facts: ['Titania besitzt eine riesige Schlucht namens Messina Chasmata.','Wie alle Uranusmonde kreist sie in der fast senkrecht stehenden Äquatorebene.','Voyager 2 fotografierte sie 1986 als einzige Sonde.']
+  },
+  Oberon: {
+    name: 'Oberon', subtitle: 'Der äußere Uranusmond', type: 'Mond des Uranus',
+    desc: 'Oberon ist der zweitgrößte Uranusmond und der äußerste der fünf großen Monde. Seine dunkle Oberfläche ist alt und stark verkratert.',
+    stats: [['Durchmesser','1.523 km'],['Abstand zum Uranus','584.000 km'],['Umlaufzeit','13,46 Tage'],['Gravitation','0,35 m/s²'],['Entdeckt','1787 von Herschel'],['Temperatur','−203 °C']],
+    facts: ['Oberon hat einen großen Krater mit dunklem Boden.','Seine Bahn liegt außerhalb der Ringe des Uranus.','Auch ihn sah Voyager 2 nur aus großer Entfernung.']
+  },
+  Triton: {
+    name: 'Triton', subtitle: 'Der rückwärts kreisende Mond', type: 'Mond des Neptun',
+    desc: 'Triton umkreist Neptun rückwärts – ein Hinweis darauf, dass er ein eingefangenes Kuipergürtel-Objekt ist. An seinem Südpol brechen Stickstoff-Geysire aus.',
+    stats: [['Durchmesser','2.707 km'],['Abstand zum Neptun','354.800 km'],['Umlaufzeit','−5,88 Tage'],['Gravitation','0,78 m/s²'],['Temperatur','−235 °C'],['Entdeckt','1846 von Lassell']],
+    facts: ['Triton ist der einzige große Mond mit rückläufiger Bahn.','Voyager 2 entdeckte 1989 dunkle Geysire auf seiner Oberfläche.','Mit −235 °C gehört er zu den kältesten Orten im Sonnensystem.']
+  },
+  Charon: {
+    name: 'Charon', subtitle: 'Plutos Doppelgänger', type: 'Mond des Pluto',
+    desc: 'Charon ist mit einem Durchmesser von 1.212 km mehr als halb so groß wie Pluto. Die beiden umkreisen gemeinsam einen Punkt zwischen ihnen – ein wahres Doppelsystem.',
+    stats: [['Durchmesser','1.212 km'],['Abstand zum Pluto','19.600 km'],['Umlaufzeit','6,39 Tage'],['Gravitation','0,29 m/s²'],['Entdeckt','1978 von Christy'],['Temperatur','−220 °C']],
+    facts: ['Charon und Pluto zeigen sich gegenseitig immer dieselbe Seite.','Sein Nordpol ist rötlich gefärbt durch gefrorene Gase von Pluto.','New Horizons fotografierte ihn 2015 aus nächster Nähe.']
+  }
+};
+
 export const TOUR = [
   { id: 'sun', text: 'Alles beginnt hier: Die Sonne vereint 99,86 % der Masse unseres Sonnensystems.' },
   { id: 'mercury', text: 'Merkur – klein, schnell und voller Extreme zwischen Glut und Kälte.' },
